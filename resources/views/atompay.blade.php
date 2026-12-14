@@ -1,38 +1,276 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <title>Atom Insta Payments</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NTTDATA Payment Gateway</title>
+    <style>
+        :root {
+            --primary: #0b5fff;
+            --primary-dark: #0a4fd1;
+            --text: #1f2430;
+            --muted: #6b7280;
+            --bg: #f3f5f9;
+            --card-bg: #ffffff;
+            --border: #e2e5eb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            padding: 36px 32px;
+        }
+
+        .brand {
+            display: block;
+            max-width: 154px;
+            height: auto;
+            margin: 0 auto 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 20px;
+            margin: 0 0 4px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 28px;
+        }
+
+        .summary {
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: #fafbfc;
+            padding: 16px 18px;
+            margin-bottom: 24px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 6px 0;
+        }
+
+        .summary-row:not(:last-child) {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .summary-row .label {
+            color: var(--muted);
+        }
+
+        .summary-row .value {
+            font-weight: 600;
+        }
+
+        .summary-row.amount .value {
+            font-size: 18px;
+            color: var(--primary);
+        }
+
+        button#payBtn {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.05s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button#payBtn:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+
+        button#payBtn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        button#payBtn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        button#payBtn.loading .spinner {
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .secure-note {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 20px;
+        }
+
+        .toggle-json {
+            display: block;
+            width: 100%;
+            margin-top: 14px;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            background: transparent;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .toggle-json:hover {
+            border-color: var(--primary);
+        }
+
+        #requestJson {
+            display: none;
+            margin-top: 14px;
+            max-height: 260px;
+            overflow: auto;
+            background: #11161f;
+            color: #d7dde5;
+            font-family: 'Cascadia Code', Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            padding: 14px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+    </style>
 </head>
 
 <body>
+    <div class="card">
+        <img class="brand" src="https://in.nttdatapay.com/docs/adaptis-light-theme.webp" alt="NTT DATA Payment Services">
+        <h1>NTTDATA Payment Gateway</h1>
+        <p class="subtitle">Review your order and proceed to secure checkout</p>
 
-    <div class="container my-5">
-        <h3 class="">Merchant Shop</h3>
-        <p>Transaction Id: {{ $data['txnId'] }}</p>
-        <p>Atom Token Id: {{ $atomTokenId }}</p>
-        <p>Pay Rs. {{ $data['amount'] }}</p>
-        <a name="" id="" class="btn btn-primary" href="javascript:openPay()" role="button">Pay Now</a>
+        <div class="summary">
+            <div class="summary-row">
+                <span class="label">Transaction Id</span>
+                <span class="value">{{ $data['txnId'] }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="label">Atom Token Id</span>
+                <span class="value">{{ $atomTokenId }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="label">Product</span>
+                <span class="value">{{ $data['prod_id'] }}</span>
+            </div>
+            <div class="summary-row amount">
+                <span class="label">Amount</span>
+                <span class="value">&#8377;{{ $data['amount'] }}</span>
+            </div>
+        </div>
+
+        <button id="payBtn" onclick="payNow()">
+            <span class="spinner"></span>
+            <span class="btn-label">Pay Now</span>
+        </button>
+
+        <p class="secure-note">&#128274; You will be redirected to a secure payment page</p>
+
+        <button id="toggleJsonBtn" class="toggle-json" onclick="toggleJson()">Show JSON Request</button>
+        <pre id="requestJson">{{ $requestJson }}</pre>
     </div>
 
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script src="https://pgtest.atomtech.in/staticdata/ots/js/atomcheckout.js"></script>
 
     <script>
-        function openPay() {
-            const options = {
-                "atomTokenId": "{{$atomTokenId}}",
-                "merchId": "{{$data['login']}}",
-                "custEmail": "{{$data['email']}}",
-                "custMobile": "{{$data['mobile']}}",
-                "returnUrl": "{{$data['return_url']}}"
+        window.addEventListener('message', function (event) {
+            const data = event.data;
+
+            if (data === "cancelTransaction") {
+                alert("Payment cancelled");
+                resetButton();
             }
-            let atom = new AtomPaynetz(options, 'uat');
+
+            if (data === "sessionTimeout") {
+                alert("Session expired. Please try again.");
+                resetButton();
+            }
+        });
+
+        function setLoading(isLoading) {
+            const btn = document.getElementById("payBtn");
+            const label = btn.querySelector(".btn-label");
+            btn.disabled = isLoading;
+            btn.classList.toggle("loading", isLoading);
+            label.textContent = isLoading ? "Processing..." : "Pay Now";
+        }
+
+        function resetButton() {
+            setLoading(false);
+        }
+
+        function toggleJson() {
+            const pre = document.getElementById("requestJson");
+            const btn = document.getElementById("toggleJsonBtn");
+            const isHidden = pre.style.display !== "block";
+            pre.style.display = isHidden ? "block" : "none";
+            btn.textContent = isHidden ? "Hide JSON Request" : "Show JSON Request";
+        }
+
+        function payNow() {
+            setLoading(true);
+
+            const options = {
+                atomTokenId: "{{ $atomTokenId }}",
+                merchId: "{{ $data['login'] }}",
+                custEmail: "{{ $data['email'] }}",
+                custMobile: "{{ $data['mobile'] }}",
+                returnUrl: "{{ $data['return_url'] }}"
+            };
+
+            new AtomPaynetz(options, 'uat');
         }
     </script>
 </body>
